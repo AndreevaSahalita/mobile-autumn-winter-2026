@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { View, Text, Alert, StyleSheet, ActivityIndicator } from 'react-native';
-import { getPost, Post } from '../api';
+import { View, Text, Alert, StyleSheet, ActivityIndicator, Pressable } from 'react-native';
+import { getPost, deletePost, isMine, Post } from '../api';
 
-export default function PostViewScreen({ route }: any) {
+export default function PostViewScreen({ route, navigation }: any) {
     const id = route.params.id as number;
     const [post, setPost] = useState<Post | null>(null);
     const [loading, setLoading] = useState(true);
+    const [deleting, setDeleting] = useState(false);
 
     useEffect(() => {
         (async () => {
@@ -19,6 +20,25 @@ export default function PostViewScreen({ route }: any) {
         })();
     }, [id]);
 
+    function onPressDelete() {
+        Alert.alert('Delete post?', 'Are you sure?', [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Delete', style: 'destructive', onPress: onDelete },
+        ]);
+    }
+
+    async function onDelete() {
+        if (!post || deleting) return;
+        setDeleting(true);
+        try {
+            await deletePost(post.id);
+            navigation.goBack();
+        } catch (e) {
+            Alert.alert('Error', e instanceof Error ? e.message : 'Failed to delete');
+            setDeleting(false);
+        }
+    }
+
     if (loading || !post) {
         return (
             <View style={styles.center}>
@@ -31,6 +51,25 @@ export default function PostViewScreen({ route }: any) {
         <View style={styles.container}>
             <Text style={styles.title}>{post.title}</Text>
             <Text style={styles.content}>{post.content}</Text>
+
+            {isMine(post) && (
+                <View style={styles.actions}>
+                    <Pressable
+                        style={styles.btn}
+                        onPress={() => navigation.navigate('EditPost', { id: post.id })}
+                        disabled={deleting}
+                    >
+                        <Text style={styles.btnText}>Edit</Text>
+                    </Pressable>
+                    <Pressable
+                        style={[styles.btnDanger, deleting && styles.btnDisabled]}
+                        onPress={onPressDelete}
+                        disabled={deleting}
+                    >
+                        <Text style={styles.btnText}>{deleting ? 'Deleting…' : 'Delete'}</Text>
+                    </Pressable>
+                </View>
+            )}
         </View>
     );
 }
@@ -40,4 +79,9 @@ const styles = StyleSheet.create({
     container: { flex: 1, padding: 16, backgroundColor: '#fff' },
     title: { fontSize: 20, fontWeight: '700', marginBottom: 12 },
     content: { fontSize: 16, lineHeight: 22 },
+    actions: { gap: 12, marginTop: 24 },
+    btn: { backgroundColor: '#111', padding: 14, borderRadius: 12, alignItems: 'center' },
+    btnDanger: { backgroundColor: '#b00020', padding: 14, borderRadius: 12, alignItems: 'center' },
+    btnDisabled: { opacity: 0.4 },
+    btnText: { color: '#fff', fontWeight: '600', fontSize: 16 },
 });

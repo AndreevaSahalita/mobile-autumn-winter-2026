@@ -11,6 +11,7 @@ import TimerScreen from './src/screens/TimerScreen';
 import PostsScreen from './src/screens/PostsScreen';
 import PostViewScreen from './src/screens/PostViewScreen';
 import CreatePostScreen from './src/screens/CreatePostScreen';
+import EditPostScreen from './src/screens/EditPostScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import RegistrationScreen from './src/screens/RegistrationScreen';
 
@@ -23,6 +24,7 @@ function PostsStack() {
             <Stack.Screen name="PostsList" component={PostsScreen} options={{ title: 'Posts' }} />
             <Stack.Screen name="PostView" component={PostViewScreen} options={{ title: 'Post' }} />
             <Stack.Screen name="CreatePost" component={CreatePostScreen} options={{ title: 'New post' }} />
+            <Stack.Screen name="EditPost" component={EditPostScreen} options={{ title: 'Edit post' }} />
         </Stack.Navigator>
     );
 }
