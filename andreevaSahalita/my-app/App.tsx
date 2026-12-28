@@ -12,6 +12,7 @@ import PostsScreen from './src/screens/PostsScreen';
 import PostViewScreen from './src/screens/PostViewScreen';
 import CreatePostScreen from './src/screens/CreatePostScreen';
 import EditPostScreen from './src/screens/EditPostScreen';
+import ChatScreen from './src/screens/ChatScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import RegistrationScreen from './src/screens/RegistrationScreen';
 
@@ -38,6 +39,7 @@ function MainTabs() {
             <Tab.Screen name="Name" component={NameScreen} />
             <Tab.Screen name="Timer" component={TimerScreen} />
             <Tab.Screen name="Posts" component={PostsStack} options={{ headerShown: false }} />
+            <Tab.Screen name="Chat" component={ChatScreen} />
         </Tab.Navigator>
     );
 }

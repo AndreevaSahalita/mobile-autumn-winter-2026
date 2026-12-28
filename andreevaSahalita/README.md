@@ -34,3 +34,11 @@
 - DELETE своего поста (`deletePost`, Alert «Точно удалить?»)
 - Кнопки «Изменить» / «Удалить» только на своих постах (`isMine`)
 - После правки и удаления список обновляется
+
+Лаба 6
+
+- Dev client: `expo run:ios`, plugin llama.rn, New Architecture
+- Полифиллы для AI SDK
+- ChatScreen: автозагрузка Llama (Qwen 0.5B)
+- streamText + fallback generateText
+- SPECS/lab-chat-llama.md
