@@ -15,3 +15,14 @@
 - TimerScreen (useEffect)
 - SPECS/lab-textinput.md
 - SPECS/lab-useeffect.md
+
+Лаба 4
+- POST поста (`createPost` в `api.ts`)
+- `CreatePostScreen`: два поля (title, content) → публикация
+- Поля controlled (`value` + `onChangeText`), пустые не уходят
+- Кнопка неактивна во время `sending`, текст «Отправка…»
+- Успех → поля очищаются, Alert «Готово», пост виден в списке
+- Ошибка → Alert с текстом ошибки
+- Список обновляется через `useFocusEffect` / pull-to-refresh
+- `SPECS/lab-create-post.md`
+- Чем пользовался (ИИ / сам): сам + ИИ для подсказок

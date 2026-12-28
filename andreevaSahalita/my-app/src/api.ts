@@ -1,24 +1,37 @@
-const BASE_URL = 'http://185.233.185.109:8080/api/v1';
+import { Platform } from 'react-native';
 
-export interface Post {
-  id: number;
-  title: string;
-  content: string;
-  created_at: string;
-}
+const BASE_URL = Platform.OS === 'web'
+    ? '/api/v1'
+    : 'http://185.233.185.109:8080/api/v1';
+
+export const MY_SURNAME = 'andreevaSahilita';
+
+export type Post = {
+    id: number;
+    title: string;
+    content: string;
+    created_at: string;
+    updated_at: string;
+};
 
 export async function getPosts(): Promise<Post[]> {
-  const response = await fetch(`${BASE_URL}/posts`);
-  if (!response.ok) {
-    throw new Error(`Ошибка: ${response.status}`);
-  }
-  return response.json();
+    const res = await fetch(`${BASE_URL}/posts`);
+    if (!res.ok) throw new Error(`Error ${res.status}`);
+    return res.json();
 }
 
 export async function getPost(id: number): Promise<Post> {
-  const response = await fetch(`${BASE_URL}/posts/${id}`);
-  if (!response.ok) {
-    throw new Error(`Пост не найден`);
-  }
-  return response.json();
+    const res = await fetch(`${BASE_URL}/posts/${id}`);
+    if (!res.ok) throw new Error(`Error ${res.status}`);
+    return res.json();
+}
+
+export async function createPost(title: string, content: string): Promise<Post> {
+    const res = await fetch(`${BASE_URL}/posts`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, content }),
+    });
+    if (!res.ok) throw new Error(`Error ${res.status}`);
+    return res.json();
 }
