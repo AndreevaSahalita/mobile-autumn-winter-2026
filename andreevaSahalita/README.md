@@ -28,7 +28,6 @@
 - Чем пользовался (ИИ / сам): сам + ИИ для подсказок
 
 Лаба 5
-
 - PUT поста (`updatePost` в api.ts)
 - EditPostScreen: поля заполнены → сохранение
 - DELETE своего поста (`deletePost`, Alert «Точно удалить?»)
@@ -36,9 +35,15 @@
 - После правки и удаления список обновляется
 
 Лаба 6
-
 - Dev client: `expo run:ios`, plugin llama.rn, New Architecture
 - Полифиллы для AI SDK
 - ChatScreen: автозагрузка Llama (Qwen 0.5B)
 - streamText + fallback generateText
 - SPECS/lab-chat-llama.md
+
+Лаба 7
+- zustand: store/authStore.ts (persist в AsyncStorage)
+- store/postsStore.ts: fetch / add / edit / remove
+- Навигация по token из стора, экран загрузки до гидрации
+- Селекторы вместо useStore() целиком
+- SPECS/lab-auth-store.md, SPECS/lab-posts-store.md

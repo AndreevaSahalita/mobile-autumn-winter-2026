@@ -1,4 +1,5 @@
 import React from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -15,6 +16,7 @@ import EditPostScreen from './src/screens/EditPostScreen';
 import ChatScreen from './src/screens/ChatScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import RegistrationScreen from './src/screens/RegistrationScreen';
+import { useAuthStore } from './src/store/authStore';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -44,14 +46,30 @@ function MainTabs() {
     );
 }
 
+function AuthStack() {
+    return (
+        <Stack.Navigator>
+            <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="Registration" component={RegistrationScreen} options={{ headerShown: false }} />
+        </Stack.Navigator>
+    );
+}
+
 export default function App() {
+    const token = useAuthStore((s) => s.token);
+    const hasHydrated = useAuthStore((s) => s.hasHydrated);
+
+    if (!hasHydrated) {
+        return (
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                <ActivityIndicator size="large" />
+            </View>
+        );
+    }
+
     return (
         <NavigationContainer>
-            <Stack.Navigator initialRouteName="Login">
-                <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
-                <Stack.Screen name="Registration" component={RegistrationScreen} options={{ headerShown: false }} />
-                <Stack.Screen name="MainApp" component={MainTabs} options={{ headerShown: false }} />
-            </Stack.Navigator>
+            {token ? <MainTabs /> : <AuthStack />}
         </NavigationContainer>
     );
 }

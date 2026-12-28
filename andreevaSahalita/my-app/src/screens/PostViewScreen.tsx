@@ -1,24 +1,13 @@
-import { useEffect, useState } from 'react';
-import { View, Text, Alert, StyleSheet, ActivityIndicator, Pressable } from 'react-native';
-import { getPost, deletePost, isMine, Post } from '../api';
+import { useState } from 'react';
+import { View, Text, Alert, StyleSheet, Pressable } from 'react-native';
+import { usePostsStore } from '../store/postsStore';
+import { isMine } from '../api';
 
 export default function PostViewScreen({ route, navigation }: any) {
     const id = route.params.id as number;
-    const [post, setPost] = useState<Post | null>(null);
-    const [loading, setLoading] = useState(true);
+    const post = usePostsStore((s) => s.posts.find((p) => p.id === id));
+    const removePost = usePostsStore((s) => s.removePost);
     const [deleting, setDeleting] = useState(false);
-
-    useEffect(() => {
-        (async () => {
-            try {
-                setPost(await getPost(id));
-            } catch (e) {
-                Alert.alert('Error', 'Failed to load post');
-            } finally {
-                setLoading(false);
-            }
-        })();
-    }, [id]);
 
     function onPressDelete() {
         Alert.alert('Delete post?', 'Are you sure?', [
@@ -31,7 +20,7 @@ export default function PostViewScreen({ route, navigation }: any) {
         if (!post || deleting) return;
         setDeleting(true);
         try {
-            await deletePost(post.id);
+            await removePost(post.id);
             navigation.goBack();
         } catch (e) {
             Alert.alert('Error', e instanceof Error ? e.message : 'Failed to delete');
@@ -39,10 +28,10 @@ export default function PostViewScreen({ route, navigation }: any) {
         }
     }
 
-    if (loading || !post) {
+    if (!post) {
         return (
             <View style={styles.center}>
-                <ActivityIndicator size="large" />
+                <Text>Post not found</Text>
             </View>
         );
     }

@@ -1,31 +1,16 @@
-import { useCallback, useState } from 'react';
+import { useEffect } from 'react';
 import { View, FlatList, Text, Pressable, StyleSheet } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { getPosts, Post } from '../api';
+import { usePostsStore } from '../store/postsStore';
 
 export default function PostsScreen({ navigation }: any) {
-    const [posts, setPosts] = useState<Post[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const posts = usePostsStore((s) => s.posts);
+    const loading = usePostsStore((s) => s.loading);
+    const error = usePostsStore((s) => s.error);
+    const fetchPosts = usePostsStore((s) => s.fetchPosts);
 
-    const load = useCallback(async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const data = await getPosts();
-            setPosts(data);
-        } catch (e) {
-            setError(e instanceof Error ? e.message : 'Failed to load posts');
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
-    useFocusEffect(
-        useCallback(() => {
-            load();
-        }, [load])
-    );
+    useEffect(() => {
+        fetchPosts();
+    }, [fetchPosts]);
 
     return (
         <View style={styles.container}>
@@ -35,7 +20,7 @@ export default function PostsScreen({ navigation }: any) {
             {error && (
                 <View style={styles.errorBox}>
                     <Text style={styles.errorText}>{error}</Text>
-                    <Pressable style={styles.retryBtn} onPress={load}>
+                    <Pressable style={styles.retryBtn} onPress={fetchPosts}>
                         <Text style={styles.retryBtnText}>Retry</Text>
                     </Pressable>
                 </View>
@@ -43,7 +28,7 @@ export default function PostsScreen({ navigation }: any) {
             <FlatList
                 data={posts}
                 keyExtractor={item => String(item.id)}
-                onRefresh={load}
+                onRefresh={fetchPosts}
                 refreshing={loading}
                 renderItem={({ item }) => (
                     <Pressable

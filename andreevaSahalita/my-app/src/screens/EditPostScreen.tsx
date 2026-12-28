@@ -1,39 +1,22 @@
 import { useEffect, useState } from 'react';
 import { View, Text, TextInput, Pressable, Alert, ActivityIndicator, StyleSheet } from 'react-native';
-import { getPost, updatePost } from '../api';
+import { usePostsStore } from '../store/postsStore';
 
 export default function EditPostScreen({ route, navigation }: any) {
     const id = route.params.id as number;
-    const [title, setTitle] = useState('');
-    const [content, setContent] = useState('');
-    const [loading, setLoading] = useState(true);
+    const post = usePostsStore((s) => s.posts.find((p) => p.id === id));
+    const editPost = usePostsStore((s) => s.editPost);
+
+    const [title, setTitle] = useState(post?.title ?? '');
+    const [content, setContent] = useState(post?.content ?? '');
     const [saving, setSaving] = useState(false);
-    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        let cancelled = false;
-
-        async function load() {
-            setLoading(true);
-            setError(null);
-            try {
-                const post = await getPost(id);
-                if (!cancelled) {
-                    setTitle(post.title);
-                    setContent(post.content);
-                }
-            } catch (e) {
-                if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load');
-            } finally {
-                if (!cancelled) setLoading(false);
-            }
+        if (post) {
+            setTitle(post.title);
+            setContent(post.content);
         }
-
-        load();
-        return () => {
-            cancelled = true;
-        };
-    }, [id]);
+    }, [post]);
 
     const canSave = title.trim() !== '' && content.trim() !== '' && !saving;
 
@@ -41,7 +24,7 @@ export default function EditPostScreen({ route, navigation }: any) {
         if (!canSave) return;
         setSaving(true);
         try {
-            await updatePost(id, title.trim(), content.trim());
+            await editPost(id, title.trim(), content.trim());
             Alert.alert('Done', 'Post updated');
             navigation.goBack();
         } catch (e) {
@@ -51,21 +34,10 @@ export default function EditPostScreen({ route, navigation }: any) {
         }
     }
 
-    if (loading) {
+    if (!post) {
         return (
             <View style={styles.center}>
                 <ActivityIndicator size="large" />
-            </View>
-        );
-    }
-
-    if (error) {
-        return (
-            <View style={styles.center}>
-                <Text style={styles.error}>{error}</Text>
-                <Pressable style={styles.btn} onPress={() => navigation.goBack()}>
-                    <Text style={styles.btnText}>Back</Text>
-                </Pressable>
             </View>
         );
     }
@@ -104,5 +76,4 @@ const styles = StyleSheet.create({
     btn: { backgroundColor: '#111', padding: 14, borderRadius: 12, alignItems: 'center' },
     btnDisabled: { opacity: 0.4 },
     btnText: { color: '#fff', fontWeight: '600', fontSize: 16 },
-    error: { color: '#c00', marginBottom: 12, textAlign: 'center' },
 });
